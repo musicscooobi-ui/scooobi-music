@@ -4,7 +4,7 @@ import { Modal, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useToast } from "@/components/ui/Toast";
-import { useCatalog } from "@/lib/scooobi/catalog";
+import { findTrack, useCatalog } from "@/lib/scooobi/catalog";
 import { usePlayer } from "@/lib/scooobi/player";
 import { useThemeColors } from "@/lib/theme";
 
@@ -19,7 +19,7 @@ export function TrackMenu() {
   const toast = useToast();
   const id = usePlayer((s) => s.menuTrack);
   const liked = usePlayer((s) => (id ? s.liked.includes(id) : false));
-  const track = useCatalog((s) => s.tracks.find((t) => t.id === id));
+  const track = useCatalog((s) => findTrack(s, id));
   const close = () => usePlayer.getState().set({ menuTrack: null });
   if (!track) return null;
   const player = usePlayer.getState();
@@ -40,7 +40,8 @@ export function TrackMenu() {
     },
     { icon: "text.line.first.and.arrowtriangle.forward", label: "Play next", run: () => { player.playNext(track.id); toast.show({ message: "Playing next" }); close(); } },
     { icon: "text.badge.plus", label: "Add to queue", run: () => { player.addToQueue(track.id); toast.show({ message: "Added to queue" }); close(); } },
-    { icon: "person", label: "Go to artist", run: () => go(`/artist/${track.artistId}`) },
+    ...(track.artistId ? [{ icon: "person" as SFSymbol, label: "Go to artist", run: () => go(`/artist/${track.artistId}`) }] : []),
+    ...(track.showId ? [{ icon: "mic" as SFSymbol, label: "Go to show", run: () => go(`/podcast/${track.showId}`) }] : []),
     ...(track.albumId ? [{ icon: "opticaldisc" as SFSymbol, label: "Go to album", run: () => go(`/list/album/b-${track.albumId}`) }] : []),
   ];
   return (

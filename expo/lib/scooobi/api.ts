@@ -26,6 +26,8 @@ export class ApiError extends Error {
   }
 }
 
+// A browser may only call the backend from scooobi.com, so the browser-rendered view cannot log in or save.
+const PREVIEW_BLOCKED = "This preview can't reach Scooobi accounts. It works in the app installed on a phone.";
 const OFFLINE = "Can't connect to Scooobi. Check your internet connection and try again.";
 
 // The backend's CSRF check wants the site's origin; a browser sets its own, so only phones send these.
@@ -51,7 +53,7 @@ async function request<T>(path: string, init?: { method?: string; body?: string;
     // so public catalogue reads fall back to a saved copy of the live responses there.
     const saved = Platform.OS === "web" && !init?.method ? (previewSnapshot as Record<string, unknown>)[path] : undefined;
     if (saved) return saved as T;
-    throw new ApiError(OFFLINE, 0);
+    throw new ApiError(Platform.OS === "web" ? PREVIEW_BLOCKED : OFFLINE, 0);
   }
   const payload = (await response.json().catch(() => ({}))) as { error?: string };
   if (!response.ok) throw new ApiError(payload.error ?? "The request could not be completed.", response.status);
@@ -83,6 +85,7 @@ export type CatalogSong = {
   artistInfo: null | {
     id: number; bio: string; avatarId: string | null; bannerId: string | null; verified: boolean;
     monthlyListeners: number; followers: number; isFollowing: boolean;
+    links?: { instagram?: string; x?: string; youtube?: string; website?: string };
   };
 };
 export type Top100Song = { id: string; title: string; artist: string; coverId: string | null; streams: number; rank: number };
@@ -100,11 +103,15 @@ export type LibrarySnapshot = {
   albums: { id: string; routeId: string; name: string; artist: string; imageId: string | null }[];
   likedTrackIds: string[];
   recentlyPlayed: { id: string; title: string; artist: string; imageId: string | null }[];
+  followedPodcastIds?: string[];
+  savedPodcastEpisodeIds?: string[];
+  recommendations?: { songs: { id: string; title: string; artist: string; reason?: string }[]; artists: { id: number; routeId: string; name: string; reason?: string }[] };
 };
 export type AccountSnapshot = {
   profile: { display_name: string; email: string; username: string; country: string };
   preferences: { private_session: boolean; autoplay: boolean; allow_explicit: boolean };
   plan: string; plan_code: string; plan_expires_at: string | null;
+  entitlements?: { videos?: boolean };
 };
 export type SearchResponse = {
   songs: { id: string; title: string; artist: string }[];
@@ -146,3 +153,40 @@ export const startStream = (songId: string) =>
   post<{ ticket: string; minimumSeconds: number }>(`/listener/songs/${songId}/stream/start/`, {});
 export const recordStream = (songId: string, ticket: string, listenedSeconds: number) =>
   post<{ counted: boolean }>(`/listener/songs/${songId}/stream/`, { ticket, listened_seconds: listenedSeconds });
+
+// ---- Made for the listener ----
+export type MixDto = { id: string; key: string; name: string; genre: string; description: string; color: string; trackIds: string[]; artists: string[] };
+export const getMixes = () => request<{ mixes: MixDto[] }>("/listener/mixes/");
+export const getRecommendedPlaylists = () => request<{ playlists: RemotePlaylist[]; personalized: boolean }>("/listener/recommended-playlists/");
+
+// ---- Podcasts ----
+export type PodcastEpisodeDto = { id: string; title: string; description: string; audioId: string | null; duration: number; releaseDate: string; saved?: boolean };
+export type PodcastShowDto = {
+  id: string; title: string; description: string; category: string; language: string; explicit: boolean;
+  coverId: string | null; creatorName: string; episodes: PodcastEpisodeDto[]; following?: boolean;
+};
+export const getPodcasts = () => request<{ shows: PodcastShowDto[] }>("/listener/podcasts/");
+export const followPodcast = (id: string, following: boolean) =>
+  post<{ following: boolean }>(`/listener/podcasts/${encodeURIComponent(id)}/follow/`, { following });
+export const saveEpisode = (id: string, saved: boolean) =>
+  post<{ saved: boolean }>(`/listener/podcast-episodes/${encodeURIComponent(id)}/save/`, { saved });
+
+// ---- Notifications ----
+export type NotificationDto = { id: number; kind: "release" | "admin"; title: string; body: string; targetUrl: string; imageId: string | null; createdAt: string; readAt: string | null };
+export const getNotifications = () => request<{ notifications: NotificationDto[]; unreadCount: number }>("/listener/notifications/");
+export const setNotificationRead = (id: number, read: boolean) =>
+  post<{ notification: NotificationDto; unreadCount: number }>(`/listener/notifications/${id}/read/`, { read });
+export const markAllNotificationsRead = () => post<{ unreadCount: number }>("/listener/notifications/read-all/", {});
+
+// ---- Friend activity ----
+export type SocialUser = { id: number; displayName: string };
+export type ActivityItem = { id: string; listener: SocialUser; track: { id: string; title: string; artist: string; imageId: string | null; playedAt: string } };
+export type FriendActivity = { activity: ActivityItem[]; following: SocialUser[]; people: (SocialUser & { following: boolean })[] };
+export const getFriendActivity = () => request<FriendActivity>("/listener/friend-activity/");
+export const followUser = (id: number, following: boolean) => post<{ following: boolean }>(`/listener/users/${id}/follow/`, { following });
+
+// ---- Things the listener does that the backend keeps ----
+export const saveAlbum = (id: string, saved: boolean) => post<{ saved: boolean }>(`/library/albums/${encodeURIComponent(id)}/save/`, { saved });
+export const recordSearch = (input: { query: string; kind: "query" | "song" | "artist"; targetId?: string }) =>
+  post<{ recorded: boolean }>("/listener/searches/", input);
+export const recordVideoPlay = (songId: string) => post<{ recorded: boolean }>(`/listener/songs/${encodeURIComponent(songId)}/video-play/`, {});

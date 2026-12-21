@@ -39,7 +39,6 @@ export default function LibraryScreen() {
       className="flex-1 bg-background"
       data={rows}
       keyExtractor={(row) => row.key}
-      contentInsetAdjustmentBehavior="automatic"
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ ...readable, paddingTop: pad.top + 8, paddingBottom: pad.bottom }}
       ListHeaderComponent={

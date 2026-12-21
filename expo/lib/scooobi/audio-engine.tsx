@@ -84,7 +84,9 @@ function sync(state: ReturnType<typeof usePlayer.getState>, previous?: ReturnTyp
     if (!state.playing) return;
     loadedKey = key;
     p.replace({ uri: track.src });
-    meterStart(track.songId);
+    // Only songs count as streams; a podcast episode has no song id.
+    if (track.songId) meterStart(track.songId);
+    else meter.ticket = "";
     try {
       p.setActiveForLockScreen(true, { title: track.title, artist: track.artist, albumTitle: track.album, artworkUrl: track.cover });
     } catch {

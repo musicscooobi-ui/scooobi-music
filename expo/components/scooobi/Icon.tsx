@@ -14,6 +14,9 @@ const extra: Partial<Record<string, AndroidSymbol>> = {
   "heart.slash": "heart_minus",
   "opticaldisc": "album",
   "music.mic": "artist",
+  film: "movie",
+  "antenna.radiowaves.left.and.right": "podcasts",
+  circle: "radio_button_unchecked",
 };
 
 export function Icon({ name, size = 24, color }: { name: SFSymbol; size?: number; color?: ColorValue }) {

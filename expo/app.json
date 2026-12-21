@@ -36,7 +36,8 @@
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": true
         }
-      ]
+      ],
+      "expo-video"
     ],
     "android": {
       "package": "app.scooobimusic.rc67mx",

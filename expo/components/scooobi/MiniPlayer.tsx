@@ -2,7 +2,7 @@ import { router, useSegments } from "expo-router";
 import { Pressable, View } from "react-native";
 
 import { tick } from "@/lib/haptics";
-import { useCatalog } from "@/lib/scooobi/catalog";
+import { findTrack, useCatalog } from "@/lib/scooobi/catalog";
 import { MINI_PLAYER_HEIGHT, useMiniPlayerBottom } from "@/lib/scooobi/insets";
 import { usePlayer } from "@/lib/scooobi/player";
 import { useThemeColors } from "@/lib/theme";
@@ -22,7 +22,7 @@ export function MiniPlayer() {
   const playing = usePlayer((s) => s.playing);
   const liked = usePlayer((s) => s.liked.includes(s.current));
   const progress = usePlayer((s) => (s.duration > 0 ? Math.min(1, s.position / s.duration) : 0));
-  const track = useCatalog((s) => s.tracks.find((t) => t.id === current));
+  const track = useCatalog((s) => findTrack(s, current));
   if (!track || segment === "player" || segment === "login") return null;
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", left: 8, right: 8, bottom }}>

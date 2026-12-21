@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { formatTime, pickNext, songIdOf, trackIdOf } from "./format";
+import { canWatchVideos, formatTime, isOldEnough, parseBirthDate, pickNext, recommend, songIdOf, trackIdOf } from "./format";
 
 test("time reads as minutes and padded seconds", () => {
   expect(formatTime(134)).toBe("2:14");
@@ -29,4 +29,46 @@ test("a list plays in order, then continues with the catalogue", () => {
 test("shuffle never repeats the song that just played", () => {
   const next = pickNext({ current: "a", queue: [], sequence: ["a", "b", "c"], sequenceIndex: 0, pool: [], shuffle: true, random: () => 0 });
   expect(next.id).toBe("b");
+});
+
+const songs = [
+  { id: "a1", artistId: "a", genre: "Dancehall", plays: 10 },
+  { id: "a2", artistId: "a", genre: "Dancehall", plays: 5 },
+  { id: "b1", artistId: "b", genre: "Dancehall", plays: 900 },
+  { id: "c1", artistId: "c", genre: "Gospel", plays: 5000 },
+];
+
+test("a listener with no history gets no personal picks", () => {
+  expect(recommend({ tracks: songs, recent: [], liked: [] })).toEqual([]);
+});
+
+test("picks follow the artists and genres the listener plays, never an unrelated genre", () => {
+  const picks = recommend({ tracks: songs, recent: ["a1"], liked: [] });
+  expect(picks).toEqual([{ id: "a2", reason: "artist" }, { id: "b1", reason: "genre" }]);
+});
+
+test("a liked song pulls its artist to the front", () => {
+  const picks = recommend({ tracks: songs, recent: ["a1"], liked: ["b1"] });
+  expect(picks[0].id).toBe("b1");
+});
+
+test("birth dates are read as day/month/year and impossible dates are refused", () => {
+  expect(parseBirthDate("7/3/2001")).toBe("2001-03-07");
+  expect(parseBirthDate("31/02/2001")).toBeNull();
+  expect(parseBirthDate("2001-03-07")).toBeNull();
+});
+
+test("sign-up needs a listener aged 13 or over", () => {
+  const today = new Date(2026, 11, 21);
+  expect(isOldEnough("2013-12-21", today)).toBe(true);
+  expect(isOldEnough("2013-12-22", today)).toBe(false);
+});
+
+test("videos need a running plan that includes video", () => {
+  const now = Date.parse("2026-12-21T00:00:00Z");
+  expect(canWatchVideos(null, now)).toBe(false);
+  expect(canWatchVideos({ plan: "Scooobi Free", plan_expires_at: null, entitlements: { videos: true } }, now)).toBe(false);
+  expect(canWatchVideos({ plan: "Premium", plan_expires_at: "2027-01-01T00:00:00Z", entitlements: { videos: true } }, now)).toBe(true);
+  expect(canWatchVideos({ plan: "Premium", plan_expires_at: "2026-12-01T00:00:00Z", entitlements: { videos: true } }, now)).toBe(false);
+  expect(canWatchVideos({ plan: "Premium", plan_expires_at: null, entitlements: { videos: false } }, now)).toBe(false);
 });

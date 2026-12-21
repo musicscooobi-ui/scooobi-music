@@ -1,18 +1,14 @@
-import { NativeTabs } from "expo-router/native-tabs";
+import { Tabs } from "expo-router/js-tabs";
 
-import { usePlatformTabsOptions } from "@/components/native";
-import { accent, accentTint, TABS } from "@/lib/tabs";
+import { TabBar } from "@/components/scooobi/TabBar";
+import { TABS } from "@/lib/tabs";
 
 export default function TabsLayout() {
-  const tabs = usePlatformTabsOptions();
   return (
-    <NativeTabs {...tabs} tintColor={accent} indicatorColor={accentTint} labelVisibilityMode="labeled">
+    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} />}>
       {TABS.map((tab) => (
-        <NativeTabs.Trigger key={tab.name} name={tab.name}>
-          <NativeTabs.Trigger.Icon sf={tab.sf} md={tab.md} />
-          <NativeTabs.Trigger.Label>{tab.title}</NativeTabs.Trigger.Label>
-        </NativeTabs.Trigger>
+        <Tabs.Screen key={tab.name} name={tab.name} options={{ title: tab.title }} />
       ))}
-    </NativeTabs>
+    </Tabs>
   );
 }

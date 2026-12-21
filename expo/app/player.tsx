@@ -12,7 +12,7 @@ import { useToast } from "@/components/ui/Toast";
 import { impact, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { audioAvailable } from "@/lib/scooobi/audio-engine";
-import { useCatalog, type Track } from "@/lib/scooobi/catalog";
+import { findTrack, useCatalog, type Track } from "@/lib/scooobi/catalog";
 import { upNext, usePlayer } from "@/lib/scooobi/player";
 import { useThemeColors } from "@/lib/theme";
 
@@ -23,9 +23,9 @@ export default function PlayerScreen() {
   const toast = useToast();
   const { width, height } = useWindowDimensions();
   const player = usePlayer();
-  const tracks = useCatalog((s) => s.tracks);
-  const track = tracks.find((t) => t.id === player.current);
-  const next = upNext(player).flatMap((id): Track[] => { const found = tracks.find((t) => t.id === id); return found ? [found] : []; });
+  const catalog = useCatalog();
+  const track = findTrack(catalog, player.current);
+  const next = upNext(player).flatMap((id): Track[] => { const found = findTrack(catalog, id); return found ? [found] : []; });
   const liked = track ? player.liked.includes(track.id) : false;
   const art = Math.min(width - 48, 420, height * 0.42);
   const timed = track?.lyrics.some((line) => line.t != null) ?? false;

@@ -9,7 +9,7 @@ import { Icon } from "./Icon";
 import { T } from "./T";
 
 /** One song in a list: artwork, title, artist, and a button for more actions. The playing song is green. */
-export function TrackRow({ track, onPress, rank, showCover = true }: { track: Track; onPress: () => void; rank?: number; showCover?: boolean }) {
+export function TrackRow({ track, onPress, rank, showCover = true, sub }: { track: Track; onPress: () => void; rank?: number; showCover?: boolean; /** Replaces the artist line, such as a play count. */ sub?: string }) {
   const c = useThemeColors();
   const active = usePlayer((s) => s.current === track.id);
   const openMenu = () => usePlayer.getState().set({ menuTrack: track.id });
@@ -34,7 +34,7 @@ export function TrackRow({ track, onPress, rank, showCover = true }: { track: Tr
                 <T weight="bold" className="text-[10px] text-background">E</T>
               </View>
             ) : undefined}
-            <T numberOfLines={1} className="flex-1 text-[13px] text-muted-foreground">{track.artist}</T>
+            <T numberOfLines={1} className="flex-1 text-[13px] text-muted-foreground">{sub ?? track.artist}</T>
           </View>
         </View>
       </Pressable>
