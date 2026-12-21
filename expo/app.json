@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Scooobi Music",
+    "slug": "pfca61dcbbcf04369a8016e4877fec998",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "pfca61dcbbcf04369a8016e4877fec998",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": false,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.scooobimusic.rc67mx"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "expo-router",
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font"
+    ],
+    "android": {
+      "package": "app.scooobimusic.rc67mx"
+    }
+  }
+}
