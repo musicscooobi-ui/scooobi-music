@@ -1,11 +1,12 @@
 // Gesture handler must load before navigation modules (Expo Router requirement).
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
+import { Inter_400Regular, Inter_500Medium, Inter_700Bold, Inter_800ExtraBold, useFonts } from "@expo-google-fonts/inter";
 import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -19,6 +20,11 @@ import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
+import { MiniPlayer } from "../components/scooobi/MiniPlayer";
+import { TrackMenu } from "../components/scooobi/TrackMenu";
+import { AudioEngine } from "../lib/scooobi/audio-engine";
+import { useCatalog } from "../lib/scooobi/catalog";
+import { useSession } from "../lib/scooobi/session";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -57,11 +63,19 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_700Bold, Inter_800ExtraBold });
+
+  useEffect(() => {
+    // The catalogue and the signed-in listener load once, at launch.
+    void useCatalog.getState().load();
+    void useSession.getState().bootstrap();
+  }, []);
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
     if (Platform.OS !== "web") return;
-    colorScheme.set(userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle);
+    // Scooobi is dark in both appearances, so the browser-rendered view never follows the system.
+    colorScheme.set(userInterfaceStyle === "automatic" || userInterfaceStyle === "light" ? "dark" : userInterfaceStyle);
   }, []);
 
   useLayoutEffect(() => {
@@ -71,7 +85,7 @@ export default function RootLayout() {
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  if (!entranceReady || (!fontsLoaded && !fontError)) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -84,14 +98,20 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
-                <StatusBar style="auto" />
+                <StatusBar style="light" />
+                <AudioEngine />
                 <ExpandHost>
                   <Stack
                     screenOptions={{
                       headerShown: false,
                       ...platformStackOptions,
                     }}
-                  />
+                  >
+                    <Stack.Screen name="player" options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }} />
+                    <Stack.Screen name="login" options={{ presentation: "modal" }} />
+                  </Stack>
+                  <MiniPlayer />
+                  <TrackMenu />
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

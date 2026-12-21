@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "Scooobi Music",
+    "name": "Scooobi",
     "slug": "pfca61dcbbcf04369a8016e4877fec998",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "scheme": "pfca61dcbbcf04369a8016e4877fec998",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -24,10 +28,23 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": true
+        }
+      ]
     ],
     "android": {
-      "package": "app.scooobimusic.rc67mx"
-    }
+      "package": "app.scooobimusic.rc67mx",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#000000"
+      }
+    },
+    "backgroundColor": "#000000"
   }
 }
