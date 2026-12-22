@@ -23,7 +23,7 @@ export function MiniPlayer() {
   const liked = usePlayer((s) => s.liked.includes(s.current));
   const progress = usePlayer((s) => (s.duration > 0 ? Math.min(1, s.position / s.duration) : 0));
   const track = useCatalog((s) => findTrack(s, current));
-  if (!track || segment === "player" || segment === "login") return null;
+  if (!track || segment === "player" || segment === "login" || segment === "signup" || segment === "video") return null;
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", left: 8, right: 8, bottom }}>
       <View style={{ backgroundColor: track.color, minHeight: MINI_PLAYER_HEIGHT, borderRadius: 10, overflow: "hidden" }}>

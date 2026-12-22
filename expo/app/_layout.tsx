@@ -109,6 +109,7 @@ export default function RootLayout() {
                   >
                     <Stack.Screen name="player" options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }} />
                     <Stack.Screen name="login" options={{ presentation: "modal" }} />
+                    <Stack.Screen name="signup" options={{ presentation: "modal" }} />
                   </Stack>
                   <MiniPlayer />
                   <TrackMenu />

@@ -8,8 +8,11 @@ import { Icon } from "@/components/scooobi/Icon";
 import { PressScale } from "@/components/scooobi/PressScale";
 import { T } from "@/components/scooobi/T";
 import { TrackRow } from "@/components/scooobi/TrackRow";
+import { Verified } from "@/components/scooobi/Verified";
+import { songIdOf } from "@/lib/scooobi/format";
+import { useSession } from "@/lib/scooobi/session";
 import { readable } from "@/lib/layout";
-import { searchCatalog } from "@/lib/scooobi/api";
+import { recordSearch, searchCatalog } from "@/lib/scooobi/api";
 import { useCatalog, type Artist, type Track } from "@/lib/scooobi/catalog";
 import { pickColor, trackIdOf } from "@/lib/scooobi/format";
 import { useScreenPadding } from "@/lib/scooobi/insets";
@@ -61,6 +64,10 @@ export default function SearchScreen() {
       ...matchedTracks.map((track): Row => ({ key: track.id, kind: "track", track })),
     ];
   }, [q, remote, tracks, artists]);
+  // A signed-in listener's searches are kept by the backend, as on the site.
+  const remember = (kind: "song" | "artist", targetId?: string) => {
+    if (useSession.getState().user && q) void recordSearch({ query: q, kind, targetId }).catch(() => undefined);
+  };
   const resultTracks = rows.flatMap((row) => (row.kind === "track" ? row.track.id : []));
 
   return (
@@ -125,17 +132,20 @@ export default function SearchScreen() {
           }
           if (item.kind === "artist") {
             return (
-              <Pressable onPress={() => router.push(`/artist/${item.artist.id}`)} accessibilityRole="button" className="min-h-[60px] flex-row items-center gap-item px-inset py-stack active:opacity-60">
+              <Pressable onPress={() => { remember("artist", String(item.artist.creatorId)); router.push(`/artist/${item.artist.id}`); }} accessibilityRole="button" className="min-h-[60px] flex-row items-center gap-item px-inset py-stack active:opacity-60">
                 <Cover src={item.artist.image} color={item.artist.color} size={48} round />
                 <View className="flex-1">
-                  <T weight="medium" numberOfLines={1} className="text-[16px]">{item.artist.name}</T>
+                  <View className="flex-row items-center gap-inline">
+                    <T weight="medium" numberOfLines={1} className="shrink text-[16px]">{item.artist.name}</T>
+                    {item.artist.verified ? <Verified size={15} /> : undefined}
+                  </View>
                   <T className="text-[13px] text-muted-foreground">Artist</T>
                 </View>
                 <Icon name="chevron.right" size={18} color={c.mutedForeground} />
               </Pressable>
             );
           }
-          return <TrackRow track={item.track} onPress={() => usePlayer.getState().play(item.track.id, resultTracks)} />;
+          return <TrackRow track={item.track} onPress={() => { remember("song", songIdOf(item.track.id)); usePlayer.getState().play(item.track.id, resultTracks); }} />;
         }}
       />
     </KeyboardAvoidingView>

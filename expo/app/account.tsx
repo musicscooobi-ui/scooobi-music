@@ -39,6 +39,7 @@ export default function AccountScreen() {
   const links = [
     { label: "Manage account on scooobi.com", href: `${SITE_URL}/account` },
     { label: "Help", href: `${SITE_URL}/help` },
+    ...(user ? [{ label: "Request account deletion", href: `${SITE_URL}/help/contact` }] : []),
     { label: "Privacy and terms", href: `${SITE_URL}/legal` },
   ];
 

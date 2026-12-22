@@ -109,9 +109,9 @@ export default function LoginScreen() {
         <Pressable onPress={() => void WebBrowser.openBrowserAsync(`${SITE_URL}/forgot-password`)} accessibilityRole="link" className="mt-stack min-h-[44px] items-center justify-center active:opacity-60">
           <T weight="medium" className="underline">Forgot your password?</T>
         </Pressable>
-        <Pressable onPress={() => void WebBrowser.openBrowserAsync(`${SITE_URL}/signup`)} accessibilityRole="link" className="min-h-[44px] items-center justify-center active:opacity-60">
+        <Pressable onPress={() => router.replace("/signup")} accessibilityRole="link" className="min-h-[44px] items-center justify-center active:opacity-60">
           <T className="text-muted-foreground">
-            Don’t have an account? <T weight="medium" className="underline">Sign up at scooobi.com</T>
+            Don’t have an account? <T weight="medium" className="underline">Sign up free</T>
           </T>
         </Pressable>
         <Pressable onPress={() => router.back()} accessibilityRole="button" className="min-h-[44px] items-center justify-center active:opacity-60">
