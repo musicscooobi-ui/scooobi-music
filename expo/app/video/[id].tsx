@@ -25,7 +25,7 @@ const video: ExpoVideo | null = videoAvailable ? (require("expo-video") as ExpoV
 function Stage({ lib, src }: { lib: ExpoVideo; src: string }) {
   const player = lib.useVideoPlayer(src, (created) => created.play());
   const { VideoView } = lib;
-  return <VideoView player={player} style={{ width: "100%", aspectRatio: 16 / 9, backgroundColor: "black" }} nativeControls allowsFullscreen contentFit="contain" />;
+  return <VideoView player={player} style={{ width: "100%", aspectRatio: 16 / 9, backgroundColor: "black" }} nativeControls fullscreenOptions={{ enable: true }} contentFit="contain" />;
 }
 
 /** One music video: it plays at the top, with more videos to watch next underneath. */
