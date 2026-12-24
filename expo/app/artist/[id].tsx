@@ -290,7 +290,7 @@ export default function ArtistScreen() {
                       ))}
                     </View>
                     <T className="mt-item leading-[21px] text-muted-foreground">
-                      {artist.bio || `${artist.name} has ${tracks.length} ${tracks.length === 1 ? "song" : "songs"} and ${albums.length} ${albums.length === 1 ? "release" : "releases"} on Scooobi.`}
+                      {artist.bio || `${artist.name} has ${tracks.length} ${tracks.length === 1 ? "song" : "songs"}${albums.length ? ` and ${albums.length} ${albums.length === 1 ? "release" : "releases"}` : ""} on Scooobi.`}
                     </T>
                     {artist.links.length ? (
                       <View className="mt-item flex-row flex-wrap gap-stack">
