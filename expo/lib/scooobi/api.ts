@@ -111,7 +111,8 @@ export type AccountSnapshot = {
   profile: { display_name: string; email: string; username: string; country: string };
   preferences: { private_session: boolean; autoplay: boolean; allow_explicit: boolean };
   plan: string; plan_code: string; plan_expires_at: string | null;
-  entitlements?: { videos?: boolean };
+  entitlements?: { videos?: boolean; adFree?: boolean; offlineDownloads?: boolean };
+  account_type?: "listener" | "creator";
 };
 export type SearchResponse = {
   songs: { id: string; title: string; artist: string }[];
@@ -190,3 +191,13 @@ export const saveAlbum = (id: string, saved: boolean) => post<{ saved: boolean }
 export const recordSearch = (input: { query: string; kind: "query" | "song" | "artist"; targetId?: string }) =>
   post<{ recorded: boolean }>("/listener/searches/", input);
 export const recordVideoPlay = (songId: string) => post<{ recorded: boolean }>(`/listener/songs/${encodeURIComponent(songId)}/video-play/`, {});
+
+// ---- Plans (shown on the Premium page; buying one is not done in the app) ----
+export type SubscriptionPlan = { id: string; name: string; amount: number; currency: string; period_days: number; period: string; features: string[] };
+export const getSubscriptionPlans = () => request<{ plans: SubscriptionPlan[] }>("/billing/plans/");
+
+// ---- The listener's own playlists ----
+export const createPlaylist = (input: { client_id: string; name: string; desc: string; kind: string; public: boolean; color: string; track_ids?: string[] }) =>
+  post<{ playlist: RemotePlaylist }>("/library/playlists/create/", input);
+export const updatePlaylist = (id: string, input: { track_ids?: string[]; name?: string }) =>
+  post<{ playlist: RemotePlaylist }>(`/library/playlists/${encodeURIComponent(id)}/update/`, input);

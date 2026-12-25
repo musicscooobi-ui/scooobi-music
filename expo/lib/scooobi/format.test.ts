@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { canWatchVideos, formatTime, isOldEnough, parseBirthDate, pickNext, recommend, songIdOf, trackIdOf } from "./format";
+import { canWatchVideos, formatPrice, isPremium, sleepDue, formatTime, isOldEnough, parseBirthDate, pickNext, recommend, songIdOf, trackIdOf } from "./format";
 
 test("time reads as minutes and padded seconds", () => {
   expect(formatTime(134)).toBe("2:14");
@@ -71,4 +71,22 @@ test("videos need a running plan that includes video", () => {
   expect(canWatchVideos({ plan: "Premium", plan_expires_at: "2027-01-01T00:00:00Z", entitlements: { videos: true } }, now)).toBe(true);
   expect(canWatchVideos({ plan: "Premium", plan_expires_at: "2026-12-01T00:00:00Z", entitlements: { videos: true } }, now)).toBe(false);
   expect(canWatchVideos({ plan: "Premium", plan_expires_at: null, entitlements: { videos: false } }, now)).toBe(false);
+});
+
+test("the Premium button hides only for a running paid plan", () => {
+  const now = Date.parse("2026-12-24T00:00:00Z");
+  expect(isPremium(null, now)).toBe(false);
+  expect(isPremium({ plan: "Scooobi Free", plan_expires_at: null }, now)).toBe(false);
+  expect(isPremium({ plan: "Premium Individual", plan_expires_at: "2027-02-01T00:00:00Z" }, now)).toBe(true);
+  expect(isPremium({ plan: "Premium Individual", plan_expires_at: "2026-12-01T00:00:00Z" }, now)).toBe(false);
+});
+
+test("plan prices are shown with their currency", () => {
+  expect(formatPrice(9900, "UGX")).toBe("UGX 9,900");
+});
+
+test("the sleep timer stops the music once its time has come", () => {
+  expect(sleepDue(null, 1000)).toBe(false);
+  expect(sleepDue(2000, 1000)).toBe(false);
+  expect(sleepDue(1000, 1000)).toBe(true);
 });

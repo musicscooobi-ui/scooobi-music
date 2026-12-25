@@ -13,7 +13,7 @@
       "web"
     ],
     "ios": {
-      "supportsTablet": false,
+      "supportsTablet": true,
       "requireFullScreen": true,
       "bundleIdentifier": "app.scooobimusic.rc67mx"
     },
@@ -37,7 +37,17 @@
           "enableBackgroundPlayback": true
         }
       ],
-      "expo-video"
+      "expo-video",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-logo.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#000000"
+        }
+      ]
     ],
     "android": {
       "package": "app.scooobimusic.rc67mx",

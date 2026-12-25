@@ -112,11 +112,23 @@ export function recommend(input: { tracks: Rankable[]; recent: string[]; liked: 
     .map(({ id, reason }) => ({ id, reason }));
 }
 
-/** Videos play for listeners whose plan is running and includes video, as on the site. */
-export function canWatchVideos(account: { plan: string; plan_expires_at: string | null; entitlements?: { videos?: boolean } } | null, now = Date.now()): boolean {
-  if (!account?.entitlements?.videos) return false;
-  if (!account.plan || account.plan.trim().toLowerCase().replace(/^scooobi\s+/i, "") === "free") return false;
+/** A listener is on Premium when their plan is not the free one and has not run out. */
+export function isPremium(account: { plan: string; plan_expires_at: string | null } | null, now = Date.now()): boolean {
+  if (!account?.plan || account.plan.trim().toLowerCase().replace(/^scooobi\s+/i, "") === "free") return false;
   if (!account.plan_expires_at) return true;
   const expiry = Date.parse(account.plan_expires_at);
   return Number.isFinite(expiry) && expiry > now;
 }
+
+/** Videos play for listeners whose plan is running and includes video, as on the site. */
+export function canWatchVideos(account: { plan: string; plan_expires_at: string | null; entitlements?: { videos?: boolean } } | null, now = Date.now()): boolean {
+  return Boolean(account?.entitlements?.videos) && isPremium(account, now);
+}
+
+/** "UGX 9,900" for a plan price. */
+export function formatPrice(amount: number, currency: string): string {
+  return `${currency} ${Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+}
+
+/** Whether a sleep timer set for `sleepAt` (ms) should stop the music now. */
+export const sleepDue = (sleepAt: number | null, now = Date.now()) => sleepAt != null && now >= sleepAt;

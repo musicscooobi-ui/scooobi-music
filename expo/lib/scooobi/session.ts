@@ -3,11 +3,12 @@
 import { create } from "zustand";
 
 import {
-  ApiError, followPodcast, getAccount, getCurrentUser, getLibrary, getMixes, getMyPlaylists, getNotifications,
+  ApiError, createPlaylist, followPodcast, getAccount, getCurrentUser, getLibrary, getMixes, getMyPlaylists, getNotifications,
   login as apiLogin, logout as apiLogout, markAllNotificationsRead, register as apiRegister, saveAlbum, saveEpisode,
-  sendSongSignal, setNotificationRead,
+  sendSongSignal, setNotificationRead, updatePlaylist,
   type AccountSnapshot, type ApiUser, type LibrarySnapshot, type MixDto, type NotificationDto,
 } from "./api";
+import { useAccounts } from "./accounts";
 import { toPlaylist, useCatalog, type Playlist } from "./catalog";
 import { songIdOf, trackIdOf } from "./format";
 import { usePlayer } from "./player";
@@ -30,6 +31,12 @@ type SessionState = {
   login: (identifier: string, password: string) => Promise<void>;
   register: (input: Parameters<typeof apiRegister>[0]) => Promise<void>;
   logout: () => Promise<void>;
+  /** Signs in as another account kept on this phone. Resolves to "login" when its password has to be typed again. */
+  switchTo: (id: number) => Promise<"ok" | "login">;
+  /** Makes a playlist on the backend and shows it at once. Resolves to its id, or throws with the backend's message. */
+  createPlaylist: (name: string, firstTrack?: string) => Promise<string>;
+  /** Adds a song to one of the listener's playlists; put back if the backend refuses. Resolves to an error message, or null. */
+  addToPlaylist: (playlistId: string, trackId: string) => Promise<string | null>;
   refreshLibrary: () => Promise<void>;
   refreshNotifications: () => Promise<void>;
   readNotification: (id: number) => void;
@@ -54,12 +61,15 @@ export const useSession = create<SessionState>((set, get) => ({
   },
   login: async (identifier, password) => {
     const result = await apiLogin(identifier, password);
-    set({ user: result.user });
+    if (get().user && get().user?.id !== result.user.id) usePlayer.setState({ liked: [] });
+    set({ ...EMPTY, user: result.user });
+    void useAccounts.getState().remember(result.user, identifier, password);
     await Promise.all([get().refreshLibrary(), useCatalog.getState().load()]);
   },
   register: async (input) => {
     const result = await apiRegister(input);
     set({ user: result.user });
+    void useAccounts.getState().remember(result.user, input.email, input.password);
     await Promise.all([get().refreshLibrary(), useCatalog.getState().load()]);
   },
   logout: async () => {
@@ -67,8 +77,42 @@ export const useSession = create<SessionState>((set, get) => ({
       // Offline: the account still leaves this phone; the session ends on the server when it expires.
       if (!(error instanceof ApiError)) throw error;
     });
+    // Liked songs belong to the account that just left; the next listener starts clean.
+    if (get().user) usePlayer.setState({ liked: [] });
     set(EMPTY);
     void useCatalog.getState().load();
+  },
+  switchTo: async (id) => {
+    const saved = useAccounts.getState().accounts.find((a) => a.id === id);
+    const password = saved ? await useAccounts.getState().passwordFor(id) : null;
+    if (!saved || !password) return "login";
+    // Logging in as the other account replaces the session; if it fails the current one stays.
+    await get().login(saved.identifier, password);
+    return "ok";
+  },
+  createPlaylist: async (name, firstTrack) => {
+    const songId = firstTrack ? songIdOf(firstTrack) : undefined;
+    const result = await createPlaylist({
+      client_id: `pl${Date.now()}${Math.floor(Math.random() * 1e6)}`, name, desc: "", kind: "Playlist", public: false,
+      color: "#1ed760", track_ids: songId ? [songId] : [],
+    });
+    const made = toPlaylist(result.playlist);
+    set((s) => ({ playlists: [made, ...s.playlists.filter((p) => p.id !== made.id)] }));
+    return made.id;
+  },
+  addToPlaylist: async (playlistId, trackId) => {
+    const before = get().playlists;
+    const target = before.find((p) => p.id === playlistId);
+    if (!target || target.trackIds.includes(trackId)) return target ? "That song is already in this playlist." : "Playlist not found.";
+    const trackIds = [...target.trackIds, trackId];
+    set({ playlists: before.map((p) => (p.id === playlistId ? { ...p, trackIds } : p)) });
+    try {
+      await updatePlaylist(playlistId, { track_ids: trackIds.flatMap((id) => songIdOf(id) ?? []) });
+      return null;
+    } catch (error) {
+      set({ playlists: before });
+      return error instanceof ApiError ? error.message : "Could not add the song. Try again.";
+    }
   },
   refreshLibrary: async () => {
     const [library, playlists, account, mixes] = await Promise.allSettled([getLibrary(), getMyPlaylists(), getAccount(), getMixes()]);

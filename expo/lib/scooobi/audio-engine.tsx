@@ -6,6 +6,7 @@ import { Platform } from "react-native";
 
 import { recordStream, startStream } from "./api";
 import { trackById, useCatalog } from "./catalog";
+import { sleepDue } from "./format";
 import { usePlayer } from "./player";
 
 type ExpoAudio = typeof import("expo-audio");
@@ -56,7 +57,8 @@ function ensurePlayer(): Player | null {
   player.addListener("playbackStatusUpdate", (status) => {
     const state = usePlayer.getState();
     if (status.didJustFinish) {
-      if (state.repeat) {
+      if (state.sleepAfterTrack) state.set({ playing: false, sleepAfterTrack: false, position: 0 });
+      else if (state.repeat) {
         void player?.seekTo(0).then(() => player?.play());
       } else state.next(true);
       return;
@@ -66,6 +68,7 @@ function ensurePlayer(): Player | null {
     if (Number.isFinite(status.duration) && status.duration > 0) patch.duration = status.duration;
     state.set(patch);
     if (status.playing) meterTick(status.currentTime);
+    if (sleepDue(state.sleepAt)) state.set({ playing: false, sleepAt: null });
   });
   return player;
 }
@@ -88,7 +91,7 @@ function sync(state: ReturnType<typeof usePlayer.getState>, previous?: ReturnTyp
     if (track.songId) meterStart(track.songId);
     else meter.ticket = "";
     try {
-      p.setActiveForLockScreen(true, { title: track.title, artist: track.artist, albumTitle: track.album, artworkUrl: track.cover });
+      p.setActiveForLockScreen(true, { title: track.title, artist: track.artist, albumTitle: track.album, artworkUrl: track.cover }, { showSeekBackward: true, showSeekForward: true });
     } catch {
       // Lock-screen controls are an extra; playback goes on without them.
     }

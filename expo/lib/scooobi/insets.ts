@@ -11,14 +11,15 @@ export const TAB_BAR_HEIGHT = 58;
 export function useMiniPlayerBottom(): number {
   const insets = useSafeAreaInsets();
   const onTabs = useSegments()[0] === "(tabs)";
-  return insets.bottom + (onTabs ? TAB_BAR_HEIGHT + 6 : 8);
+  // On the main screens the bar rests on the bottom bar, with nothing between them.
+  return onTabs ? insets.bottom + TAB_BAR_HEIGHT : insets.bottom + 8;
 }
 
 /** Padding for a screen's scroll content, so the first row clears the status bar and the last clears the bars. */
 export function useScreenPadding(tab: boolean): { top: number; bottom: number } {
   const insets = useSafeAreaInsets();
   const hasBar = usePlayer((s) => Boolean(s.current));
-  const bar = hasBar ? MINI_PLAYER_HEIGHT + 16 : 0;
+  const bar = hasBar ? MINI_PLAYER_HEIGHT + 8 : 0;
   // The bottom bar sits under a main screen and takes the home-indicator inset itself.
   return tab ? { top: insets.top, bottom: bar + 24 } : { top: insets.top, bottom: insets.bottom + bar + 24 };
 }
