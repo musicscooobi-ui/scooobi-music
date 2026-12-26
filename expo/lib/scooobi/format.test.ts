@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { canWatchVideos, formatPrice, isPremium, sleepDue, formatTime, isOldEnough, parseBirthDate, pickNext, recommend, songIdOf, trackIdOf } from "./format";
+import { canWatchVideos, splashRemaining, formatPrice, isPremium, sleepDue, formatTime, isOldEnough, parseBirthDate, pickNext, recommend, songIdOf, trackIdOf } from "./format";
 
 test("time reads as minutes and padded seconds", () => {
   expect(formatTime(134)).toBe("2:14");
@@ -89,4 +89,11 @@ test("the sleep timer stops the music once its time has come", () => {
   expect(sleepDue(null, 1000)).toBe(false);
   expect(sleepDue(2000, 1000)).toBe(false);
   expect(sleepDue(1000, 1000)).toBe(true);
+});
+
+test("the launch screen stays for at least three seconds", () => {
+  expect(splashRemaining(1000, 1000)).toBe(3000);
+  expect(splashRemaining(1000, 2200)).toBe(1800);
+  expect(splashRemaining(1000, 4000)).toBe(0);
+  expect(splashRemaining(1000, 9000)).toBe(0);
 });

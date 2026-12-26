@@ -132,3 +132,11 @@ export function formatPrice(amount: number, currency: string): string {
 
 /** Whether a sleep timer set for `sleepAt` (ms) should stop the music now. */
 export const sleepDue = (sleepAt: number | null, now = Date.now()) => sleepAt != null && now >= sleepAt;
+
+/** The launch screen stays up for at least this long. */
+export const SPLASH_MIN_MS = 3000;
+
+/** Milliseconds the launch screen still has to stay up, given when the app started and the time now. */
+export function splashRemaining(startedAt: number, now: number): number {
+  return Math.max(0, SPLASH_MIN_MS - (now - startedAt));
+}

@@ -23,6 +23,7 @@
     },
     "plugins": [
       "./plugins/lovable-android-min-sdk",
+      "./plugins/scooobi-notification-icon",
       "expo-router",
       "expo-asset",
       "expo-status-bar",

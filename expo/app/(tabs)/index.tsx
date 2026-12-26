@@ -101,8 +101,7 @@ export default function HomeScreen() {
   return (
     <View className="flex-1 bg-background">
       <View className="flex-row items-center px-inset pb-stack" style={{ paddingTop: insets.top + 6 }}>
-        <Image source={require("../../assets/scooobi-mark.png")} style={{ width: 40, height: 40 }} contentFit="contain" />
-        <Image source={require("../../assets/scooobi-wordmark.png")} style={{ width: 104, height: 30, marginLeft: 6 }} contentFit="contain" accessibilityLabel="Scooobi" />
+        <Image source={require("../../assets/scooobi-mark.png")} style={{ width: 40, height: 40 }} contentFit="contain" accessibilityLabel="Scooobi" />
         <View className="flex-1" />
         <Pressable
           onPress={() => router.push("/notifications")}
